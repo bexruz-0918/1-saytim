@@ -1,0 +1,90 @@
+
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Ro‘yxatdan o‘tish | BOOK UNIVERSE</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+<header class="header">
+  <a class="logo" href="index.html">BOOK<span>UNIVERSE</span></a>
+  <nav>
+    <a href="index.html">Bosh sahifa</a>
+    <a href="books.html">Kitoblar</a>
+    <a href="login.html">Kirish</a>
+  </nav>
+</header>
+
+<main class="container">
+  <section class="form-container">
+    <h1>Yangi hisob yaratish</h1>
+    <p>BOOK UNIVERSE bilan kitob olamiga qo‘shiling.</p>
+
+    <form id="register-form">
+      <label for="name">Ismingiz</label>
+      <input type="text" id="name" placeholder="Ismingizni kiriting" required>
+
+      <label for="email">Elektron pochta</label>
+      <input type="email" id="email" placeholder="email@example.com" required>
+
+      <label for="password">Parol</label>
+      <input type="password" id="password" placeholder="Kamida 6 ta belgi" minlength="6" required>
+
+      <label for="confirm-password">Parolni takrorlang</label>
+      <input type="password" id="confirm-password" placeholder="Parolni qayta kiriting" required>
+
+      <button type="submit" class="btn">Ro‘yxatdan o‘tish</button>
+    </form>
+
+    <p>Hisobingiz bormi?
+      <a href="login.html">Kirish</a>
+    </p>
+  </section>
+</main>
+
+<footer>
+  <p>© 2026 BOOK UNIVERSE</p>
+</footer>
+
+<script>
+document.getElementById("register-form").addEventListener("submit", function(event) {
+  event.preventDefault();
+
+  const name = document.getElementById("name").value.trim();
+  const email = document.getElementById("email").value.trim().toLowerCase();
+  const password = document.getElementById("password").value;
+  const confirmPassword = document.getElementById("confirm-password").value;
+
+  if (password !== confirmPassword) {
+    alert("Parollar bir xil emas!");
+    return;
+  }
+
+  const users = JSON.parse(localStorage.getItem("users") || "[]");
+
+  if (users.some(user => user.email === email)) {
+    alert("Bu email bilan hisob mavjud!");
+    return;
+  }
+
+  const newUser = {
+    id: Date.now(),
+    name: name,
+    email: email,
+    password: password
+  };
+
+  users.push(newUser);
+  localStorage.setItem("users", JSON.stringify(users));
+  localStorage.setItem("currentUser", JSON.stringify(newUser));
+
+  alert("Ro‘yxatdan muvaffaqiyatli o‘tdingiz!");
+  window.location.href = "profile.html";
+});
+</script>
+
+</body>
+</html>

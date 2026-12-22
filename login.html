@@ -1,0 +1,70 @@
+
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Kirish | BOOK UNIVERSE</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+<header class="header">
+  <a class="logo" href="index.html">BOOK<span>UNIVERSE</span></a>
+  <nav>
+    <a href="index.html">Bosh sahifa</a>
+    <a href="books.html">Kitoblar</a>
+    <a href="register.html">Ro‘yxatdan o‘tish</a>
+  </nav>
+</header>
+
+<main class="container">
+  <section class="form-container">
+    <h1>Hisobingizga kiring</h1>
+    <p>BOOK UNIVERSE olamiga xush kelibsiz!</p>
+
+    <form id="login-form">
+      <label for="email">Elektron pochta</label>
+      <input type="email" id="email" placeholder="email@example.com" required>
+
+      <label for="password">Parol</label>
+      <input type="password" id="password" placeholder="Parolingiz" required>
+
+      <button type="submit" class="btn">Kirish</button>
+    </form>
+
+    <p>Hisobingiz yo‘qmi?
+      <a href="register.html">Ro‘yxatdan o‘ting</a>
+    </p>
+  </section>
+</main>
+
+<footer>
+  <p>© 2026 BOOK UNIVERSE</p>
+</footer>
+
+<script>
+document.getElementById("login-form").addEventListener("submit", function(event) {
+  event.preventDefault();
+
+  const email = document.getElementById("email").value.trim();
+  const password = document.getElementById("password").value;
+
+  const users = JSON.parse(localStorage.getItem("users") || "[]");
+  const user = users.find(item =>
+    item.email === email && item.password === password
+  );
+
+  if (!user) {
+    alert("Email yoki parol noto‘g‘ri!");
+    return;
+  }
+
+  localStorage.setItem("currentUser", JSON.stringify(user));
+  alert("Muvaffaqiyatli kirdingiz!");
+  window.location.href = "profile.html";
+});
+</script>
+
+</body>
+</html>

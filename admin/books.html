@@ -1,0 +1,169 @@
+
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Kitoblarni boshqarish | BOOK UNIVERSE</title>
+  <link rel="stylesheet" href="../css/style.css">
+</head>
+<body>
+
+<header class="header">
+  <a class="logo" href="../index.html">BOOK<span>UNIVERSE</span></a>
+  <nav>
+    <a href="dashboard.html">Dashboard</a>
+    <a href="books.html">Kitoblar</a>
+    <a href="add-book.html">Kitob qo‘shish</a>
+  </nav>
+</header>
+
+<main class="container">
+  <section class="hero">
+    <h1>Kitoblarni boshqarish</h1>
+    <p>Saytdagi kitoblarni ko‘rish va boshqarish.</p>
+    <a href="add-book.html" class="btn">+ Yangi kitob qo‘shish</a>
+  </section>
+
+  <div class="admin-table-wrapper">
+    <table class="admin-table">
+      <thead>
+        <tr>
+          <th>Muqova</th>
+          <th>Kitob nomi</th>
+          <th>Muallif</th>
+          <th>Narxi</th>
+          <th>Amallar</th>
+        </tr>
+      </thead>
+      <tbody id="admin-book-list"></tbody>
+    </table>
+  </div>
+
+  <p id="empty-message"></p>
+</main>
+
+<footer>
+  <p>© 2026 BOOK UNIVERSE</p>
+</footer>
+
+<style>
+.admin-table-wrapper {
+  overflow-x: auto;
+  margin: 30px 0;
+}
+
+.admin-table {
+  width: 100%;
+  border-collapse: collapse;
+  background: var(--card);
+  border-radius: 12px;
+}
+
+.admin-table th,
+.admin-table td {
+  padding: 14px;
+  text-align: left;
+  border-bottom: 1px solid var(--border);
+}
+
+.admin-table img {
+  width: 55px;
+  height: 70px;
+  object-fit: cover;
+  border-radius: 6px;
+}
+
+.delete-btn {
+  background: #a83232;
+  color: white;
+  border: 0;
+  padding: 9px 12px;
+  border-radius: 7px;
+  cursor: pointer;
+}
+
+.view-btn {
+  display: inline-block;
+  padding: 9px 12px;
+  background: var(--primary);
+  color: white;
+  text-decoration: none;
+  border-radius: 7px;
+}
+</style>
+
+<script src="../js/data.js"></script>
+<script>
+const list = document.getElementById("admin-book-list");
+const emptyMessage = document.getElementById("empty-message");
+
+function showBooks() {
+  list.textContent = "";
+
+  const customBooks = JSON.parse(localStorage.getItem("customBooks") || "[]");
+  const allBooks = [
+    ...books.map(book => ({...book, isCustom: false})),
+    ...customBooks.map(book => ({...book, isCustom: true}))
+  ];
+
+  if (allBooks.length === 0) {
+    emptyMessage.textContent = "Hozircha kitoblar mavjud emas.";
+    return;
+  }
+
+  emptyMessage.textContent = "";
+
+  allBooks.forEach(book => {
+    const row = document.createElement("tr");
+
+    const imageCell = document.createElement("td");
+    const img = document.createElement("img");
+    img.src = book.image || "";
+    img.alt = book.title || "Kitob muqovasi";
+    imageCell.appendChild(img);
+
+    const titleCell = document.createElement("td");
+    titleCell.textContent = book.title || "Nomsiz";
+
+    const authorCell = document.createElement("td");
+    authorCell.textContent = book.author || "Noma'lum";
+
+    const priceCell = document.createElement("td");
+    priceCell.textContent = Number(book.price || 0).toLocaleString("uz-UZ") + " so‘m";
+
+    const actionCell = document.createElement("td");
+    const view = document.createElement("a");
+    view.href = "../book-details.html?id=" + encodeURIComponent(book.id);
+    view.className = "view-btn";
+    view.textContent = "Ko‘rish";
+    actionCell.appendChild(view);
+
+    if (book.isCustom) {
+      const deleteButton = document.createElement("button");
+      deleteButton.className = "delete-btn";
+      deleteButton.textContent = "O‘chirish";
+      deleteButton.addEventListener("click", () => deleteBook(book.id));
+      actionCell.appendChild(deleteButton);
+    }
+
+    row.append(imageCell, titleCell, authorCell, priceCell, actionCell);
+    list.appendChild(row);
+  });
+}
+
+function deleteBook(id) {
+  if (!confirm("Bu kitobni o‘chirmoqchimisiz?")) return;
+
+  let customBooks = JSON.parse(localStorage.getItem("customBooks") || "[]");
+  customBooks = customBooks.filter(book => String(book.id) !== String(id));
+  localStorage.setItem("customBooks", JSON.stringify(customBooks));
+
+  showBooks();
+}
+
+showBooks();
+</script>
+
+</body>
+</html>

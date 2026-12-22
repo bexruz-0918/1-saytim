@@ -1,0 +1,118 @@
+
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Statistika | BOOK UNIVERSE</title>
+  <link rel="stylesheet" href="../css/style.css">
+</head>
+<body>
+
+<header class="header">
+  <a class="logo" href="../index.html">BOOK<span>UNIVERSE</span></a>
+  <nav>
+    <a href="dashboard.html">Dashboard</a>
+    <a href="books.html">Kitoblar</a>
+    <a href="users.html">Foydalanuvchilar</a>
+    <a href="statistics.html">Statistika</a>
+  </nav>
+</header>
+
+<main class="container">
+  <section class="hero">
+    <h1>Sayt statistikasi</h1>
+    <p>BOOK UNIVERSE faoliyati haqida umumiy ma’lumot.</p>
+  </section>
+
+  <section class="stats-grid">
+    <div class="stat-card">
+      <span>01</span>
+      <h2 id="total-books">0</h2>
+      <p>Jami kitoblar</p>
+    </div>
+
+    <div class="stat-card">
+      <span>02</span>
+      <h2 id="total-users">0</h2>
+      <p>Foydalanuvchilar</p>
+    </div>
+
+    <div class="stat-card">
+      <span>03</span>
+      <h2 id="total-favorites">0</h2>
+      <p>Sevimli kitoblar</p>
+    </div>
+
+    <div class="stat-card">
+      <span>04</span>
+      <h2 id="total-views">0</h2>
+      <p>Kitob ko‘rishlar</p>
+    </div>
+  </section>
+
+  <section class="stats-info">
+    <h2>Platforma haqida</h2>
+    <p>BOOK UNIVERSE — kitoblarni topish, saqlash va o‘qish uchun yaratilgan elektron kutubxona loyihasi.</p>
+    <p id="last-update"></p>
+  </section>
+</main>
+
+<footer>
+  <p>© 2026 BOOK UNIVERSE</p>
+</footer>
+
+<style>
+.stats-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+  gap: 20px;
+  margin: 30px 0;
+}
+
+.stat-card,
+.stats-info {
+  padding: 24px;
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+}
+
+.stat-card span {
+  color: var(--primary-light);
+}
+
+.stat-card h2 {
+  font-size: 34px;
+  margin: 15px 0 5px;
+}
+
+.stat-card p,
+.stats-info p {
+  color: var(--muted);
+}
+</style>
+
+<script src="../js/data.js"></script>
+<script>
+const customBooks = JSON.parse(localStorage.getItem("customBooks") || "[]");
+const users = JSON.parse(localStorage.getItem("users") || "[]");
+const favorites = JSON.parse(localStorage.getItem("favorites") || "[]");
+
+const allBooks = [...books, ...customBooks];
+
+const totalViews = allBooks.reduce((sum, book) => {
+  return sum + Number(book.views || 0);
+}, 0);
+
+document.getElementById("total-books").textContent = allBooks.length;
+document.getElementById("total-users").textContent = users.length;
+document.getElementById("total-favorites").textContent = favorites.length;
+document.getElementById("total-views").textContent = totalViews;
+
+document.getElementById("last-update").textContent =
+  "Oxirgi ko‘rish: " + new Date().toLocaleString("uz-UZ");
+</script>
+
+</body>
+</html>

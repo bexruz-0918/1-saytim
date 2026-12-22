@@ -1,0 +1,126 @@
+
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Kitob qo‘shish | BOOK UNIVERSE</title>
+  <link rel="stylesheet" href="../css/style.css">
+</head>
+<body>
+
+<header class="header">
+  <a class="logo" href="../index.html">BOOK<span>UNIVERSE</span></a>
+  <nav>
+    <a href="dashboard.html">Dashboard</a>
+    <a href="books.html">Kitoblar</a>
+    <a href="add-book.html">Kitob qo‘shish</a>
+  </nav>
+</header>
+
+<main class="container">
+  <section class="form-container">
+    <h1>Yangi kitob qo‘shish</h1>
+    <p>Kitob ma’lumotlarini to‘ldiring.</p>
+
+    <form id="add-book-form">
+      <label for="title">Kitob nomi</label>
+      <input id="title" type="text" placeholder="Kitob nomini kiriting" required>
+
+      <label for="author">Muallif</label>
+      <input id="author" type="text" placeholder="Muallif ismi" required>
+
+      <label for="category">Kategoriya</label>
+      <select id="category" required>
+        <option value="">Kategoriyani tanlang</option>
+        <option value="Roman">Roman</option>
+        <option value="Fantastika">Fantastika</option>
+        <option value="Detektiv">Detektiv</option>
+        <option value="Tarixiy">Tarixiy</option>
+        <option value="Fantaziya">Fantaziya</option>
+        <option value="Psixologiya">Psixologiya</option>
+      </select>
+
+      <label for="price">Kitob narxi (so‘m)</label>
+      <input id="price" type="number" min="0" value="0" required>
+
+      <label for="image">Kitob muqovasi</label>
+      <input id="image" type="file" accept="image/*" required>
+
+      <label for="description">Kitob haqida</label>
+      <textarea id="description" rows="4" placeholder="Kitob haqida qisqacha ma'lumot..." required></textarea>
+
+      <label for="content">Kitob matni</label>
+      <textarea id="content" rows="10" placeholder="Kitob matnini shu yerga yozing..." required></textarea>
+
+      <button type="submit" class="btn">Kitobni saqlash</button>
+    </form>
+
+    <p id="message"></p>
+  </section>
+</main>
+
+<footer>
+  <p>© 2026 BOOK UNIVERSE</p>
+</footer>
+
+<script>
+const form = document.getElementById("add-book-form");
+
+form.addEventListener("submit", function(event) {
+  event.preventDefault();
+
+  const file = document.getElementById("image").files[0];
+
+  if (!file) {
+    alert("Kitob muqovasini tanlang!");
+    return;
+  }
+
+  if (!file.type.startsWith("image/")) {
+    alert("Faqat rasm faylini tanlang!");
+    return;
+  }
+
+  if (file.size > 1024 * 1024) {
+    alert("Rasm hajmi 1 MB dan kichik bo‘lishi kerak!");
+    return;
+  }
+
+  const reader = new FileReader();
+
+  reader.onload = function() {
+    const customBooks = JSON.parse(
+      localStorage.getItem("customBooks") || "[]"
+    );
+
+    const newBook = {
+      id: "custom-" + Date.now(),
+      title: document.getElementById("title").value.trim(),
+      author: document.getElementById("author").value.trim(),
+      category: document.getElementById("category").value,
+      price: Number(document.getElementById("price").value),
+      image: reader.result,
+      description: document.getElementById("description").value.trim(),
+      content: document.getElementById("content").value.trim(),
+      views: 0
+    };
+
+    customBooks.push(newBook);
+
+    try {
+      localStorage.setItem("customBooks", JSON.stringify(customBooks));
+      alert("Yangi kitob muvaffaqiyatli qo‘shildi!");
+      form.reset();
+      window.location.href = "books.html";
+    } catch (error) {
+      alert("Joy yetarli emas. Rasm hajmini kichraytirib qayta urinib ko‘ring.");
+    }
+  };
+
+  reader.readAsDataURL(file);
+});
+</script>
+
+</body>
+</html>

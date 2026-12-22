@@ -1,0 +1,162 @@
+
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Narxlarni boshqarish | BOOK UNIVERSE</title>
+  <link rel="stylesheet" href="../css/style.css">
+</head>
+<body>
+
+<header class="header">
+  <a class="logo" href="../index.html">BOOK<span>UNIVERSE</span></a>
+  <nav>
+    <a href="dashboard.html">Dashboard</a>
+    <a href="books.html">Kitoblar</a>
+    <a href="prices.html">Narxlar</a>
+  </nav>
+</header>
+
+<main class="container">
+  <section class="hero">
+    <h1>Narxlarni boshqarish</h1>
+    <p>Admin qo‘shgan kitoblarning narxini o‘zgartiring.</p>
+  </section>
+
+  <div class="admin-table-wrapper">
+    <table class="admin-table">
+      <thead>
+        <tr>
+          <th>Kitob nomi</th>
+          <th>Muallif</th>
+          <th>Hozirgi narx</th>
+          <th>Yangi narx</th>
+          <th>Saqlash</th>
+        </tr>
+      </thead>
+      <tbody id="price-list"></tbody>
+    </table>
+  </div>
+
+  <p id="empty-message"></p>
+</main>
+
+<footer>
+  <p>© 2026 BOOK UNIVERSE</p>
+</footer>
+
+<style>
+.admin-table-wrapper {
+  overflow-x: auto;
+  margin: 30px 0;
+}
+
+.admin-table {
+  width: 100%;
+  border-collapse: collapse;
+  background: var(--card);
+}
+
+.admin-table th,
+.admin-table td {
+  padding: 14px;
+  text-align: left;
+  border-bottom: 1px solid var(--border);
+}
+
+.admin-table input {
+  width: 120px;
+  padding: 9px;
+  background: var(--background);
+  color: var(--text);
+  border: 1px solid var(--border);
+  border-radius: 7px;
+}
+
+.save-btn {
+  padding: 9px 13px;
+  background: var(--primary);
+  color: white;
+  border: none;
+  border-radius: 7px;
+  cursor: pointer;
+}
+</style>
+
+<script>
+const priceList = document.getElementById("price-list");
+
+function renderPrices() {
+  priceList.textContent = "";
+
+  const customBooks = JSON.parse(localStorage.getItem("customBooks") || "[]");
+
+  if (customBooks.length === 0) {
+    document.getElementById("empty-message").textContent =
+      "Narxini o‘zgartirish mumkin bo‘lgan admin kitoblari yo‘q.";
+    return;
+  }
+
+  document.getElementById("empty-message").textContent = "";
+
+  customBooks.forEach(book => {
+    const row = document.createElement("tr");
+
+    const title = document.createElement("td");
+    title.textContent = book.title;
+
+    const author = document.createElement("td");
+    author.textContent = book.author || "Noma'lum";
+
+    const oldPrice = document.createElement("td");
+    oldPrice.textContent =
+      Number(book.price || 0).toLocaleString("uz-UZ") + " so‘m";
+
+    const inputCell = document.createElement("td");
+    const input = document.createElement("input");
+    input.type = "number";
+    input.min = "0";
+    input.value = book.price || 0;
+    inputCell.appendChild(input);
+
+    const actionCell = document.createElement("td");
+    const button = document.createElement("button");
+    button.className = "save-btn";
+    button.textContent = "Saqlash";
+
+    button.addEventListener("click", () => {
+      const newPrice = Number(input.value);
+
+      if (!Number.isFinite(newPrice) || newPrice < 0) {
+        alert("To‘g‘ri narx kiriting!");
+        return;
+      }
+
+      const updatedBooks = JSON.parse(
+        localStorage.getItem("customBooks") || "[]"
+      );
+
+      const selectedBook = updatedBooks.find(
+        item => String(item.id) === String(book.id)
+      );
+
+      if (selectedBook) {
+        selectedBook.price = newPrice;
+        localStorage.setItem("customBooks", JSON.stringify(updatedBooks));
+        alert("Narx saqlandi!");
+        renderPrices();
+      }
+    });
+
+    actionCell.appendChild(button);
+    row.append(title, author, oldPrice, inputCell, actionCell);
+    priceList.appendChild(row);
+  });
+}
+
+renderPrices();
+</script>
+
+</body>
+</html>

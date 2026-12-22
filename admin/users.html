@@ -1,0 +1,115 @@
+
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Foydalanuvchilar | BOOK UNIVERSE</title>
+  <link rel="stylesheet" href="../css/style.css">
+</head>
+<body>
+
+<header class="header">
+  <a class="logo" href="../index.html">BOOK<span>UNIVERSE</span></a>
+  <nav>
+    <a href="dashboard.html">Dashboard</a>
+    <a href="books.html">Kitoblar</a>
+    <a href="users.html">Foydalanuvchilar</a>
+  </nav>
+</header>
+
+<main class="container">
+  <section class="hero">
+    <h1>Foydalanuvchilar</h1>
+    <p>Ro‘yxatdan o‘tgan foydalanuvchilar ro‘yxati.</p>
+  </section>
+
+  <div class="user-summary">
+    <h2>Jami foydalanuvchilar: <span id="total-users">0</span></h2>
+  </div>
+
+  <div class="admin-table-wrapper">
+    <table class="admin-table">
+      <thead>
+        <tr>
+          <th>#</th>
+          <th>Ism</th>
+          <th>Email</th>
+          <th>Holati</th>
+        </tr>
+      </thead>
+      <tbody id="user-list"></tbody>
+    </table>
+  </div>
+
+  <p id="empty-message"></p>
+</main>
+
+<footer>
+  <p>© 2026 BOOK UNIVERSE</p>
+</footer>
+
+<style>
+.user-summary {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 20px;
+  margin: 25px 0;
+}
+
+.user-summary span {
+  color: var(--primary-light);
+}
+
+.admin-table-wrapper {
+  overflow-x: auto;
+}
+
+.admin-table {
+  width: 100%;
+  border-collapse: collapse;
+  background: var(--card);
+}
+
+.admin-table th,
+.admin-table td {
+  padding: 15px;
+  text-align: left;
+  border-bottom: 1px solid var(--border);
+}
+</style>
+
+<script>
+const users = JSON.parse(localStorage.getItem("users") || "[]");
+
+const userList = document.getElementById("user-list");
+document.getElementById("total-users").textContent = users.length;
+
+if (users.length === 0) {
+  document.getElementById("empty-message").textContent =
+    "Hozircha ro‘yxatdan o‘tgan foydalanuvchilar yo‘q.";
+}
+
+users.forEach((user, index) => {
+  const row = document.createElement("tr");
+
+  const number = document.createElement("td");
+  number.textContent = index + 1;
+
+  const name = document.createElement("td");
+  name.textContent = user.name || "Noma'lum";
+
+  const email = document.createElement("td");
+  email.textContent = user.email || "Email yo‘q";
+
+  const status = document.createElement("td");
+  status.textContent = "Faol";
+
+  row.append(number, name, email, status);
+  userList.appendChild(row);
+});
+</script>
+
+</body>
+</html>

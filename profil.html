@@ -1,0 +1,97 @@
+
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Mening profilim | BOOK UNIVERSE</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+<header class="header">
+  <a class="logo" href="index.html">BOOK<span>UNIVERSE</span></a>
+  <nav>
+    <a href="index.html">Bosh sahifa</a>
+    <a href="books.html">Kitoblar</a>
+    <a href="favorites.html">Sevimlilar</a>
+  </nav>
+</header>
+
+<main class="container">
+  <section class="form-container">
+    <h1>Mening profilim</h1>
+    <div class="profile-avatar">BU</div>
+
+    <h2 id="profile-name">Foydalanuvchi</h2>
+    <p id="profile-email">email@example.com</p>
+
+    <div class="profile-stats">
+      <div>
+        <h2 id="favorite-count">0</h2>
+        <p>Sevimli kitoblar</p>
+      </div>
+      <div>
+        <h2 id="user-status">Faol</h2>
+        <p>Hisob holati</p>
+      </div>
+    </div>
+
+    <a href="favorites.html" class="btn">Sevimli kitoblarim</a>
+    <button id="logout-btn" class="btn">Hisobdan chiqish</button>
+  </section>
+</main>
+
+<footer>
+  <p>© 2026 BOOK UNIVERSE</p>
+</footer>
+
+<style>
+.profile-avatar {
+  width: 90px;
+  height: 90px;
+  margin: 20px auto;
+  border-radius: 50%;
+  background: var(--primary);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 28px;
+  font-weight: bold;
+}
+
+.profile-stats {
+  display: flex;
+  justify-content: center;
+  gap: 35px;
+  margin: 25px 0;
+}
+
+.profile-stats p {
+  color: var(--muted);
+}
+</style>
+
+<script>
+const currentUser = JSON.parse(localStorage.getItem("currentUser") || "null");
+
+if (!currentUser) {
+  alert("Avval hisobingizga kiring!");
+  window.location.href = "login.html";
+} else {
+  document.getElementById("profile-name").textContent = currentUser.name;
+  document.getElementById("profile-email").textContent = currentUser.email;
+
+  const favorites = JSON.parse(localStorage.getItem("favorites") || "[]");
+  document.getElementById("favorite-count").textContent = favorites.length;
+}
+
+document.getElementById("logout-btn").addEventListener("click", function() {
+  localStorage.removeItem("currentUser");
+  alert("Hisobdan chiqdingiz!");
+  window.location.href = "index.html";
+});
+</script>
+
+</body>
+</html>

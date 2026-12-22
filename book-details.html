@@ -1,0 +1,197 @@
+
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Kitob | BOOK UNIVERSE</title>
+  <link rel="stylesheet" href="css/style.css">
+
+  <style>
+    .details-layout {
+      display: grid;
+      grid-template-columns: 250px 1fr;
+      gap: 30px;
+      background: var(--surface);
+      padding: 25px;
+      border: 1px solid var(--border);
+      border-radius: 16px;
+    }
+
+    .details-layout img {
+      width: 100%;
+      height: 340px;
+      object-fit: cover;
+      border-radius: 12px;
+    }
+
+    .parts {
+      margin-top: 30px;
+    }
+
+    .part-card {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 12px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      padding: 17px;
+      border-radius: 12px;
+      margin-top: 12px;
+    }
+
+    .part-card p {
+      color: var(--muted);
+    }
+
+    .reading {
+      display: none;
+    }
+
+    @media(max-width:650px) {
+      .details-layout {
+        grid-template-columns: 1fr;
+      }
+
+      .details-layout img {
+        max-width: 230px;
+      }
+    }
+  </style>
+</head>
+
+<body>
+
+<header class="header">
+  <a class="logo" href="index.html">BOOK<span>UNIVERSE</span></a>
+  <nav>
+    <a href="index.html">Bosh sahifa</a>
+    <a href="books.html">Kitoblar</a>
+    <a href="favorites.html">Sevimlilar</a>
+  </nav>
+</header>
+
+<main class="container">
+
+  <a href="books.html" style="color:var(--primary-light)">← Kitoblarga qaytish</a>
+
+  <div id="book-area" style="margin-top:20px;">
+    Kitob yuklanmoqda...
+  </div>
+
+  <section class="reading" id="reading">
+    <h2 id="part-title"></h2>
+    <div id="bookContent"></div>
+  </section>
+
+</main>
+
+<footer>
+  <p>© 2026 BOOK UNIVERSE</p>
+</footer>
+
+<script src="js/data.js"></script>
+
+<script>
+  const id = new URLSearchParams(location.search).get("id");
+
+  const customBooks = JSON.parse(
+    localStorage.getItem("customBooks") || "[]"
+  );
+
+  const allBooks = [...books, ...customBooks];
+
+  const book = allBooks.find(item => String(item.id) === String(id));
+
+  const area = document.getElementById("book-area");
+  const reading = document.getElementById("reading");
+
+  function showReading(part) {
+    if (Number(part.price) > 0) {
+      alert("Bu qism pullik. Hozircha to‘lov tizimi ulanmagan.");
+      return;
+    }
+
+    document.getElementById("part-title").textContent = part.title;
+    document.getElementById("bookContent").textContent =
+      part.content || "Bu qismning matni hali qo‘shilmagan.";
+
+    reading.style.display = "block";
+    reading.scrollIntoView({ behavior: "smooth" });
+  }
+
+  if (!book) {
+    area.innerHTML = "<h2>Kitob topilmadi</h2><p>Kitoblar sahifasiga qayting.</p>";
+  } else {
+    const image = document.createElement("img");
+    image.src = book.image ||
+      "https://placehold.co/300x400/14223a/ffffff?text=BOOK";
+    image.alt = book.title;
+
+    const info = document.createElement("div");
+    info.innerHTML = `
+      <h1>${book.title}</h1>
+      <p>Muallif: ${book.author || "Ko‘rsatilmagan"}</p>
+      <p>Kategoriya: ${book.category || "Boshqa"}</p>
+      <p>${book.description || "Kitob haqida ma’lumot yo‘q."}</p>
+    `;
+
+    const layout = document.createElement("div");
+    layout.className = "details-layout";
+    layout.append(image, info);
+    area.innerHTML = "";
+    area.appendChild(layout);
+
+    const partsSection = document.createElement("section");
+    partsSection.className = "parts";
+    partsSection.innerHTML = "<h2>Kitob qismlari</h2>";
+
+    let parts = book.parts || [];
+
+    // Admin qo‘shgan oddiy kitoblar uchun
+    if (parts.length === 0 && book.content) {
+      parts = [{
+        title: "1-qism: To‘liq kitob",
+        price: book.price || 0,
+        content: book.content
+      }];
+    }
+
+    if (parts.length === 0) {
+      partsSection.innerHTML += "<p>Hozircha kitob qismlari qo‘shilmagan.</p>";
+    }
+
+    parts.forEach(part => {
+      const card = document.createElement("div");
+      card.className = "part-card";
+
+      const details = document.createElement("div");
+      const title = document.createElement("h3");
+      title.textContent = part.title;
+
+      const price = document.createElement("p");
+      price.textContent = Number(part.price) === 0
+        ? "Bepul"
+        : Number(part.price).toLocaleString("uz-UZ") + " so‘m";
+
+      details.append(title, price);
+
+      const button = document.createElement("button");
+      button.textContent = Number(part.price) === 0
+        ? "O‘qish"
+        : "Sotib olish";
+
+      button.addEventListener("click", () => showReading(part));
+
+      card.append(details, button);
+      partsSection.appendChild(card);
+    });
+
+    area.appendChild(partsSection);
+  }
+</script>
+
+</body>
+</html>
