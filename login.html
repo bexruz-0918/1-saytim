@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="uz">
 <head>
@@ -6,6 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Kirish | BOOK UNIVERSE</title>
   <link rel="stylesheet" href="css/style.css">
+  <script src="js/auth.js"></script>
 </head>
 <body>
 
@@ -14,7 +14,10 @@
   <nav>
     <a href="index.html">Bosh sahifa</a>
     <a href="books.html">Kitoblar</a>
-    <a href="register.html">Ro‘yxatdan o‘tish</a>
+    <a href="categories.html">Kategoriyalar</a>
+    <a href="popular.html">Mashhurlar</a>
+    <a href="favorites.html">Sevimlilar</a>
+    <a href="login.html" style="color:var(--primary-light)">Kirish</a>
   </nav>
 </header>
 
@@ -50,6 +53,11 @@ document.getElementById("login-form").addEventListener("submit", function(event)
   const email = document.getElementById("email").value.trim();
   const password = document.getElementById("password").value;
 
+  if (email === "admin@book.uz" && password === "admin123") {
+    localStorage.setItem("currentUser", JSON.stringify({ name: "Admin", email, role: "admin" }));
+    location.href = "admin/dashboard.html";
+    return;
+  }
   const users = JSON.parse(localStorage.getItem("users") || "[]");
   const user = users.find(item =>
     item.email === email && item.password === password

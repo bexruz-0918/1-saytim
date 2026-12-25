@@ -1,4 +1,3 @@
-
 /* =================================
    BOOK UNIVERSE - MAIN JAVASCRIPT
 ================================= */
@@ -119,9 +118,19 @@ if (catalogContainer) {
   const searchInput = document.getElementById("search");
   const categorySelect = document.getElementById("category-filter");
 
+  const norm = text => (text || "").toLowerCase().replace(/['‘’ʻʼ`]/g, "");
+  const asked = new URLSearchParams(location.search).get("category");
+
+  if (categorySelect) {
+    const names = ["Roman", "Detektiv", "Tarixiy", "Fantaziya", "Psixologiya", ...allBooks.map(b => b.category), asked];
+    const have = [...categorySelect.options].map(o => o.value);
+    new Set(names.filter(n => n && !have.includes(n))).forEach(n => categorySelect.add(new Option(n, n)));
+    if (asked) categorySelect.value = asked;
+  }
+
   function updateCatalog() {
     const word = searchInput
-      ? searchInput.value.toLowerCase().trim()
+      ? norm(searchInput.value.trim())
       : "";
 
     const category = categorySelect
@@ -130,8 +139,8 @@ if (catalogContainer) {
 
     const filtered = allBooks.filter(book => {
       const matchesName =
-        (book.title || "").toLowerCase().includes(word) ||
-        (book.author || "").toLowerCase().includes(word);
+        norm(book.title).includes(word) ||
+        norm(book.author).includes(word);
 
       const matchesCategory =
         !category || book.category === category;
