@@ -5,6 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Barcha kitoblar | BOOK UNIVERSE</title>
   <link rel="stylesheet" href="css/style.css">
+  <script src="js/auth.js"></script>
 </head>
 <body>
 
@@ -50,5 +51,49 @@
 <script src="js/data.js"></script>
 <script src="js/main.js"></script>
 
+<section class="container">
+  <h2>Butun dunyo kutubxonasidan qidirish</h2>
+  <input id="ol-soz" placeholder="Kitob yoki muallif (inglizcha)">
+  <button class="btn" id="ol-btn">Qidirish</button>
+  <div id="ol-natija" style="display:flex;flex-wrap:wrap;gap:16px;margin-top:16px"></div>
+</section>
+<script>
+const olNatija = document.getElementById("ol-natija");
+document.getElementById("ol-btn").onclick = async () => {
+  const soz = document.getElementById("ol-soz").value.trim();
+  if (!soz) return;
+  olNatija.textContent = "Qidirilmoqda...";
+  try {
+    const url = "https://openlibrary.org/search.json?limit=40&fields=key,title,author_name,cover_i&q=";
+    const data = await (await fetch(url + encodeURIComponent(soz))).json();
+    olNatija.textContent = data.docs.length ? "" : "Hech narsa topilmadi.";
+    data.docs.forEach(kitob => {
+      const karta = document.createElement("div");
+      karta.style.width = "160px";
+      if (kitob.cover_i) {
+        const rasm = document.createElement("img");
+        rasm.src = `https://covers.openlibrary.org/b/id/${kitob.cover_i}-M.jpg`;
+        rasm.style.width = "100%";
+        karta.append(rasm);
+      }
+      const nom = document.createElement("p");
+      nom.textContent = `${kitob.title} (${kitob.author_name?.[0] || "muallif noma'lum"})`;
+      const btn = document.createElement("button");
+      btn.className = "btn";
+      btn.textContent = "Batafsil";
+      btn.onclick = async () => {
+        const info = await (await fetch(`https://openlibrary.org${kitob.key}.json`)).json();
+        const tavsif = document.createElement("p");
+        tavsif.textContent = info.description?.value || info.description || "Tavsif yo'q.";
+        btn.replaceWith(tavsif);
+      };
+      karta.append(nom, btn);
+      olNatija.append(karta);
+    });
+  } catch {
+    olNatija.textContent = "Internet yoki server xatosi. Qayta urinib ko'ring.";
+  }
+};
+</script>
 </body>
 </html>

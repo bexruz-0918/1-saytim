@@ -5,6 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Mening profilim | BOOK UNIVERSE</title>
   <link rel="stylesheet" href="css/style.css">
+  <script src="js/auth.js"></script>
 </head>
 <body>
 
@@ -21,27 +22,25 @@
 </header>
 
 <main class="container">
-  <section class="form-container">
-    <h1>Mening profilim</h1>
-    <div class="profile-avatar">BU</div>
-
-    <h2 id="profile-name">Foydalanuvchi</h2>
-    <p id="profile-email">email@example.com</p>
-
-    <div class="profile-stats">
-      <div>
-        <h2 id="favorite-count">0</h2>
-        <p>Sevimli kitoblar</p>
-      </div>
-      <div>
-        <h2 id="user-status">Faol</h2>
-        <p>Hisob holati</p>
-      </div>
-    </div>
-
-    <a href="favorites.html" class="btn">Sevimli kitoblarim</a>
-    <button id="logout-btn" class="btn">Hisobdan chiqish</button>
-  </section>
+  <style>
+    .quti{border:1px solid #8886;border-radius:12px;padding:16px;margin:16px 0}
+    .quti input,.quti select,.quti textarea{padding:8px;margin:4px 0;width:100%;box-sizing:border-box}
+    .quti button{margin:4px 4px 4px 0}
+    body.yorug{background:#fff;color:#111}
+  </style>
+  <h1>Salom, <span id="ism"></span>!</h1>
+  <p id="stat"></p>
+  <div class="quti"><h2>Yillik maqsad</h2><input id="maqsad" type="number" min="1"><progress id="chiziq" style="width:100%"></progress></div>
+  <div class="quti"><h2>Bugun nima o‘qiyman?</h2><button class="btn" id="tasodif">Kitob tavsiya qil</button><p id="tavsiya"></p></div>
+  <div class="quti"><h2>Mening javonim</h2>
+    <input id="qidir" placeholder="Kitob qidirish">
+    <select id="filtr"><option value="">Hammasi</option><option>O‘qimoqchiman</option><option>O‘qiyapman</option><option>O‘qidim</option></select>
+    <div id="javon"></div></div>
+  <div class="quti"><h2>Sozlamalar</h2>
+    <input id="yangi-ism" placeholder="Yangi ism"><button class="btn" id="ism-saqla">Ismni saqlash</button>
+    <input id="yangi-parol" type="password" placeholder="Yangi parol (kamida 6 belgi)"><button class="btn" id="parol-saqla">Parolni saqlash</button>
+    <br><button class="btn" id="mavzu">Yorug‘/qorong‘i</button><button class="btn" id="yuklab">Qaydlarni yuklab olish</button><button class="btn" id="logout-btn">Chiqish</button>
+  </div>
 </main>
 
 <footer>
@@ -74,26 +73,83 @@
 }
 </style>
 
+<script src="js/data.js"></script>
 <script>
-const currentUser = JSON.parse(localStorage.getItem("currentUser") || "null");
+if (!me) location.href = "login.html";
+const key = "panel:" + me.email;
+const d = JSON.parse(localStorage.getItem(key) || '{"kitob":{},"maqsad":5,"yorug":false}');
+const $ = id => document.getElementById(id);
+const save = () => localStorage.setItem(key, JSON.stringify(d));
+const info = id => d.kitob[id] || (d.kitob[id] = { holat: "", baho: "", qayd: "" });
 
-if (!currentUser) {
-  alert("Avval hisobingizga kiring!");
-  window.location.href = "login.html";
-} else {
-  document.getElementById("profile-name").textContent = currentUser.name;
-  document.getElementById("profile-email").textContent = currentUser.email;
-
-  const favorites = JSON.parse(localStorage.getItem("favorites") || "[]");
-  document.getElementById("favorite-count").textContent = favorites.length;
+function stat() {
+  const oqilgan = books.filter(b => info(b.id).holat === "O‘qidim").length;
+  const sevimli = JSON.parse(localStorage.getItem("favorites") || "[]").length;
+  const daraja = oqilgan >= 5 ? "Kitobxon ustasi" : oqilgan >= 2 ? "Faol o‘quvchi" : "Yangi o‘quvchi";
+  $("stat").textContent = `O‘qilgan: ${oqilgan} | Sevimlilar: ${sevimli} | Daraja: ${daraja}`;
+  $("chiziq").max = d.maqsad;
+  $("chiziq").value = oqilgan;
 }
 
-document.getElementById("logout-btn").addEventListener("click", function() {
-  localStorage.removeItem("currentUser");
-  alert("Hisobdan chiqdingiz!");
-  window.location.href = "index.html";
-});
-</script>
+function javon() {
+  const soz = $("qidir").value.toLowerCase();
+  $("javon").innerHTML = "";
+  books.filter(b => b.title.toLowerCase().includes(soz) && (!$("filtr").value || info(b.id).holat === $("filtr").value))
+    .forEach(b => {
+      const i = info(b.id);
+      const el = document.createElement("div");
+      el.className = "quti";
+      el.innerHTML = `<a href="book-details.html?id=${b.id}"><b>${b.title}</b></a>
+        <select data-k="holat"><option value="">Holat tanlang</option><option>O‘qimoqchiman</option><option>O‘qiyapman</option><option>O‘qidim</option></select>
+        <select data-k="baho"><option value="">Baho bering</option><option>5</option><option>4</option><option>3</option><option>2</option><option>1</option></select>
+        <textarea data-k="qayd" placeholder="Qaydlaringiz"></textarea>`;
+      el.querySelectorAll("[data-k]").forEach(f => {
+        f.value = i[f.dataset.k];
+        f.onchange = () => { i[f.dataset.k] = f.value; save(); stat(); };
+      });
+      $("javon").append(el);
+    });
+}
 
+function yangila(field, value) {
+  const users = JSON.parse(localStorage.getItem("users") || "[]");
+  const u = users.find(x => x.email === me.email);
+  me[field] = value;
+  if (u) { u[field] = value; localStorage.setItem("users", JSON.stringify(users)); }
+  localStorage.setItem("currentUser", JSON.stringify(me));
+  $("ism").textContent = me.name;
+  alert("Saqlandi!");
+}
+
+$("ism").textContent = me.name;
+$("maqsad").value = d.maqsad;
+$("maqsad").onchange = () => { d.maqsad = Math.max(1, +$("maqsad").value || 1); save(); stat(); };
+$("qidir").oninput = javon;
+$("filtr").onchange = javon;
+$("tasodif").onclick = () => {
+  const list = books.filter(b => info(b.id).holat !== "O‘qidim");
+  const b = list[Math.floor(Math.random() * list.length)];
+  $("tavsiya").innerHTML = b ? `<a href="book-details.html?id=${b.id}">${b.title}</a>` : "Hammasini o‘qib bo‘ldingiz!";
+};
+$("ism-saqla").onclick = () => { const v = $("yangi-ism").value.trim(); if (v) yangila("name", v); };
+$("parol-saqla").onclick = () => {
+  const v = $("yangi-parol").value;
+  if (me.email === "user@book.uz") alert("Namuna hisobining paroli o‘zgarmaydi.");
+  else if (v.length < 6) alert("Kamida 6 belgi yozing.");
+  else yangila("password", v);
+};
+$("mavzu").onclick = () => { d.yorug = !d.yorug; save(); document.body.classList.toggle("yorug", d.yorug); };
+$("yuklab").onclick = () => {
+  const text = books.map(b => `${b.title}: ${info(b.id).holat} ${info(b.id).baho} ${info(b.id).qayd}`).join("\n");
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(new Blob([text], { type: "text/plain" }));
+  a.download = "qaydlarim.txt";
+  a.click();
+};
+$("logout-btn").onclick = () => { localStorage.removeItem("currentUser"); location.href = "index.html"; };
+document.body.classList.toggle("yorug", d.yorug);
+stat();
+javon();
+</script>
 </body>
 </html>

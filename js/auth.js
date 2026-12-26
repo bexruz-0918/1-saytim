@@ -22,4 +22,18 @@ document.addEventListener("DOMContentLoaded", () => {
     localStorage.removeItem("currentUser");
     location.href = base + "index.html";
   };
+});// Parolni ko'rsatish / yashirish
+document.addEventListener("DOMContentLoaded", () => {
+  document.querySelectorAll('input[type="password"]').forEach(input => {
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = "btn";
+    btn.textContent = "👁 Parolni ko'rsatish";
+    btn.onclick = () => {
+      const yashirin = input.type === "password";
+      input.type = yashirin ? "text" : "password";
+      btn.textContent = yashirin ? "🙈 Parolni yashirish" : "👁 Parolni ko'rsatish";
+    };
+    input.after(btn);
+  });
 });
