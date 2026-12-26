@@ -5,7 +5,30 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Kirish | BOOK UNIVERSE</title>
   <link rel="stylesheet" href="css/style.css">
-  <script src="js/auth.js"></script>
+ <script>
+document.getElementById("login-form").addEventListener("submit", function (event) {
+  event.preventDefault();
+  const email = document.getElementById("email").value.trim().toLowerCase();
+  const password = document.getElementById("password").value;
+
+  if (email === "admin@book.uz" && password === "admin123") {
+    localStorage.setItem("currentUser", JSON.stringify({ name: "Admin", email, role: "admin" }));
+    window.location.href = "admin/dashboard.html";
+    return;
+  }
+
+  const users = JSON.parse(localStorage.getItem("users") || "[]");
+  const user = users.find(item => item.email === email && item.password === password);
+
+  if (!user) {
+    alert("Email yoki parol noto'g'ri!");
+    return;
+  }
+
+  localStorage.setItem("currentUser", JSON.stringify(user));
+  window.location.href = "profile.html";
+});
+</script>
 </head>
 <body>
 
@@ -34,7 +57,10 @@
       <input type="password" id="password" placeholder="Parolingiz" required>
 
       <button type="submit" class="btn">Kirish</button>
-    </form>
+    </form>\
+    <button type="button" class="btn" onclick="kir('user@book.uz', 'user123')">User paneli</button>
+<br><br>
+<button type="button" class="btn" onclick="kir('admin@book.uz', 'admin123')">Admin paneli</button>
 
     <p>Hisobingiz yo‘qmi?
       <a href="register.html">Ro‘yxatdan o‘ting</a>
@@ -47,21 +73,16 @@
 </footer>
 
 <script>
-document.getElementById("login-form").addEventListener("submit", function(event) {
-  event.preventDefault();
-
-  const email = document.getElementById("email").value.trim();
-  const password = document.getElementById("password").value;
-
+function kir(email, password) {
+  let user = null;
   if (email === "admin@book.uz" && password === "admin123") {
-    localStorage.setItem("currentUser", JSON.stringify({ name: "Admin", email, role: "admin" }));
-    location.href = "admin/dashboard.html";
-    return;
+    user = { name: "Admin", email, role: "admin" };
+  } else if (email === "user@book.uz" && password === "user123") {
+    user = { name: "User", email };
+  } else {
+    const users = JSON.parse(localStorage.getItem("users") || "[]");
+    user = users.find(u => u.email === email && u.password === password);
   }
-  const users = JSON.parse(localStorage.getItem("users") || "[]");
-  const user = users.find(item =>
-    item.email === email && item.password === password
-  );
 
   if (!user) {
     alert("Email yoki parol noto‘g‘ri!");
@@ -69,8 +90,12 @@ document.getElementById("login-form").addEventListener("submit", function(event)
   }
 
   localStorage.setItem("currentUser", JSON.stringify(user));
-  alert("Muvaffaqiyatli kirdingiz!");
-  window.location.href = "profile.html";
+  location.href = user.role === "admin" ? "admin/dashboard.html" : "profile.html";
+}
+
+document.getElementById("login-form").addEventListener("submit", event => {
+  event.preventDefault();
+  kir(document.getElementById("email").value.trim(), document.getElementById("password").value);
 });
 </script>
 
